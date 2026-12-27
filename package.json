@@ -8,7 +8,7 @@
     "dev": "pnpm --filter @module-federation/astro build && turbo run dev --filter=example-remote --filter=example-host",
     "dev:host": "pnpm --filter @module-federation/astro build && turbo run dev --filter=example-host",
     "dev:remote": "pnpm --filter @module-federation/astro build && turbo run dev --filter=example-remote",
-    "dev:react": "node ./scripts/dev-react.mjs && pnpm --filter @module-federation/astro build && turbo run dev --filter=react-remote --filter=react-host",
+    "dev:react": "pnpm --filter @module-federation/astro build && turbo run dev --filter=react-remote --filter=react-host",
     "dev:react:host": "pnpm --filter @module-federation/astro build && turbo run dev --filter=react-host",
     "dev:react:remote": "pnpm --filter @module-federation/astro build && turbo run dev --filter=react-remote",
     "build:package": "pnpm --filter @module-federation/astro build",
