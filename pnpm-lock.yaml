@@ -59,11 +59,11 @@ importers:
   packages/astro:
     dependencies:
       '@module-federation/runtime':
-        specifier: 2.2.3
-        version: 2.2.3
+        specifier: 2.9.7
+        version: 2.9.7
       '@module-federation/sdk':
-        specifier: 2.2.3
-        version: 2.2.3
+        specifier: 2.9.7
+        version: 2.9.7
       '@module-federation/vite':
         specifier: ^1.26.3
         version: 1.26.3(typescript@5.9.3)(vite@6.4.6(@types/node@24.19.5))
@@ -903,34 +903,17 @@ packages:
       vue-tsc:
         optional: true
 
-  '@module-federation/error-codes@2.2.3':
-    resolution: {integrity: sha512-3+qOylnuljh1XulzXd3iNhALXuVXPVGFUupz9qnUL1paWX48F89Wex3egu6psZhxi3F7y7TA7ykjfWpP0vlrjQ==}
-
   '@module-federation/error-codes@2.9.7':
     resolution: {integrity: sha512-QCJzoKmS88GW18hEhNDwpAy07LIZ9QJsBJ2l+Pjv/ly/eIXofOTPO0nEFl839VUM66Hbk0JXmH42/qS1/Ll5DA==}
 
   '@module-federation/managers@2.9.7':
     resolution: {integrity: sha512-5XAbSWtoCyIil5Gzccl+d2Ezn0qm7ohO1fYGmTnXxse+1F/aDr2jwV6RxIvI25+KdgChL77KPHZx90ARMGl1jA==}
 
-  '@module-federation/runtime-core@2.2.3':
-    resolution: {integrity: sha512-muGMkv1AQIkCQy8mIa6lmgHu3qTasl/se+bZHERulD3gddK6ninM/Hc7mHyUVNO9rVhb+5Fv7QiCYahH4pRrIg==}
-
   '@module-federation/runtime-core@2.9.7':
     resolution: {integrity: sha512-TlJmEnxrCOHXjdzGT8DSeTEyqhua0itFpB/R/mol73uTthFGhcwcS+V2TIs+x8LU1X1DJfGfWmcRcf3Xee3HMA==}
 
-  '@module-federation/runtime@2.2.3':
-    resolution: {integrity: sha512-5xAIPhzNPLXL7J61ZJxNiM+kpKfKw2IKf4oAT1KFVxntZnnWZiZFAkzTeRiNlfIjwbgasKqBoARTLbu1GEaydA==}
-
   '@module-federation/runtime@2.9.7':
     resolution: {integrity: sha512-o88m1WnpX77Cw496EssBoi9kW9tUjc5JKaBE1w2TDgluCjmvktP+ZgUMuQZycLj8n6KxuKtCAzlmIkcSa7Z6jg==}
-
-  '@module-federation/sdk@2.2.3':
-    resolution: {integrity: sha512-DUXqwxQRqxlBz7XWW5mEsdTvYEZPWVAgwfh9JtLW1fkxfdG+Czzzs1sXGz8MPF76H3PGzbRdzeCEfiANlANWiw==}
-    peerDependencies:
-      node-fetch: ^3.3.2
-    peerDependenciesMeta:
-      node-fetch:
-        optional: true
 
   '@module-federation/sdk@2.9.7':
     resolution: {integrity: sha512-Geygwct9L/j2Q9lCeMA52wLDorE2VlWL6mOZ1SQ7wvcfi8Q6Hl8+QU/oiGB0qvMkGnW4iHtKoYLvl8lrQRIbew==}
@@ -4269,41 +4252,22 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@module-federation/error-codes@2.2.3': {}
-
   '@module-federation/error-codes@2.9.7': {}
 
   '@module-federation/managers@2.9.7':
     dependencies:
       '@module-federation/sdk': 2.9.7
 
-  '@module-federation/runtime-core@2.2.3':
-    dependencies:
-      '@module-federation/error-codes': 2.2.3
-      '@module-federation/sdk': 2.2.3
-    transitivePeerDependencies:
-      - node-fetch
-
   '@module-federation/runtime-core@2.9.7':
     dependencies:
       '@module-federation/error-codes': 2.9.7
       '@module-federation/sdk': 2.9.7
-
-  '@module-federation/runtime@2.2.3':
-    dependencies:
-      '@module-federation/error-codes': 2.2.3
-      '@module-federation/runtime-core': 2.2.3
-      '@module-federation/sdk': 2.2.3
-    transitivePeerDependencies:
-      - node-fetch
 
   '@module-federation/runtime@2.9.7':
     dependencies:
       '@module-federation/error-codes': 2.9.7
       '@module-federation/runtime-core': 2.9.7
       '@module-federation/sdk': 2.9.7
-
-  '@module-federation/sdk@2.2.3': {}
 
   '@module-federation/sdk@2.9.7': {}
 
