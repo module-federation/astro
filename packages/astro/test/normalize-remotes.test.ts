@@ -4,7 +4,6 @@ import path from "node:path";
 import { expect, test } from "vitest";
 
 import {
-  buildHostAutoInitImportId,
   moduleFederationAstro,
   normalizeAstroExposesForFederation,
   normalizeRemotes,
@@ -68,12 +67,6 @@ test("keeps object remotes unchanged", () => {
   });
 });
 
-test("builds deterministic host auto init virtual module id", () => {
-  const moduleId = buildHostAutoInitImportId("astro_host");
-
-  expect(moduleId).toBe("__mf__virtual/astro_host__H_A_I__hostAutoInit__H_A_I__.js");
-});
-
 test("auto-wraps .astro exposes into generated TS wrappers", () => {
   const projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "mf-astro-exposes-"));
 
@@ -116,7 +109,7 @@ test("auto-wraps .astro exposes into generated TS wrappers", () => {
   }
 });
 
-test("injects host auto-init and web target define for remotes in dev", async () => {
+test("leaves host auto-init to the vite plugin and sets the web target define in dev", () => {
   const injectedScripts = [];
   const updatedConfigs = [];
   const integration = moduleFederationAstro({
@@ -138,21 +131,16 @@ test("injects host auto-init and web target define for remotes in dev", async ()
     },
   } as unknown as Parameters<(typeof integration.hooks)["astro:config:setup"]>[0];
 
-  await integration.hooks["astro:config:setup"](setupArgs);
+  integration.hooks["astro:config:setup"](setupArgs);
 
-  expect(injectedScripts).toHaveLength(1);
-  expect(injectedScripts[0].stage).toBe("page");
-  expect(injectedScripts[0].code).toMatch(
-    /__mf__virtual\/astro_host__H_A_I__hostAutoInit__H_A_I__\.js/,
-  );
-
+  expect(injectedScripts).toHaveLength(0);
   expect(updatedConfigs).toHaveLength(1);
   expect(updatedConfigs[0].vite.define.ENV_TARGET).toBe('"web"');
   expect(updatedConfigs[0].vite.optimizeDeps.include).toEqual(["@module-federation/runtime"]);
-  expect(updatedConfigs[0].vite.optimizeDeps.exclude[0]).toMatch(/hostAutoInit/);
+  expect("exclude" in updatedConfigs[0].vite.optimizeDeps).toBe(false);
 });
 
-test("does not inject host auto-init when no remotes are configured", async () => {
+test("does not inject host auto-init when no remotes are configured", () => {
   const injectedScripts = [];
   const updatedConfigs = [];
   const integration = moduleFederationAstro({
@@ -170,7 +158,7 @@ test("does not inject host auto-init when no remotes are configured", async () =
     },
   } as unknown as Parameters<(typeof integration.hooks)["astro:config:setup"]>[0];
 
-  await integration.hooks["astro:config:setup"](setupArgs);
+  integration.hooks["astro:config:setup"](setupArgs);
 
   expect(injectedScripts).toHaveLength(0);
   expect(updatedConfigs).toHaveLength(1);
@@ -189,8 +177,13 @@ test("ssr runtime plugin resolves configured local remotes to local source files
     fs.mkdirSync(path.join(remoteRoot, "src"), { recursive: true });
     fs.mkdirSync(hostRoot, { recursive: true });
     fs.writeFileSync(
-      path.join(remoteRoot, "src", "server.tsx"),
+      path.join(remoteRoot, "src", "server.ts"),
       'export const getMessage = () => "remote";\n',
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(remoteRoot, "src", "Card.tsx"),
+      "export default () => null;\n",
       "utf8",
     );
 
@@ -218,7 +211,7 @@ test("ssr runtime plugin resolves configured local remotes to local source files
       },
     } as unknown as Parameters<(typeof integration.hooks)["astro:config:setup"]>[0];
 
-    await integration.hooks["astro:config:setup"](setupArgs);
+    integration.hooks["astro:config:setup"](setupArgs);
 
     const runtimePlugin = updatedConfigs[0].vite.plugins.find(
       (plugin) => plugin?.name === "@module-federation/astro:ssr-load-remote-runtime",
@@ -235,8 +228,16 @@ test("ssr runtime plugin resolves configured local remotes to local source files
     expect(transformed).toBeTruthy();
     expect(transformed.code).toMatch(/import \* as __mf_local_module__/);
     expect(transformed.code).toMatch(/file:\/\//);
-    expect(transformed.code).toMatch(/remote\/src\/server\.tsx/);
+    expect(transformed.code).toMatch(/remote\/src\/server\.ts/);
     expect(transformed.code).toMatch(/export \* from/);
+
+    const transformedScoped = await runtimePlugin.transform(
+      'return runtime.loadRemote("__mfe_internal__astro_host__mf_owner__123__astro_remote/Card");',
+      "virtual:mf:__loadRemote__astro_remote_card.js",
+      { ssr: true },
+    );
+
+    expect(transformedScoped.code).toMatch(/remote\/src\/Card\.tsx/);
   } finally {
     process.chdir(previousCwd);
     fs.rmSync(fixtureRoot, { recursive: true, force: true });
@@ -244,7 +245,7 @@ test("ssr runtime plugin resolves configured local remotes to local source files
 });
 
 test("ssr runtime plugin only injects source fallback in dev", async () => {
-  const createPlugin = async (command: "dev" | "build") => {
+  const createPlugin = (command: "dev" | "build") => {
     const updatedConfigs = [];
     const integration = moduleFederationAstro({
       name: "astro_host",
@@ -262,15 +263,15 @@ test("ssr runtime plugin only injects source fallback in dev", async () => {
       },
     } as unknown as Parameters<(typeof integration.hooks)["astro:config:setup"]>[0];
 
-    await integration.hooks["astro:config:setup"](setupArgs);
+    integration.hooks["astro:config:setup"](setupArgs);
 
     return updatedConfigs[0].vite.plugins.find(
       (plugin) => plugin?.name === "@module-federation/astro:ssr-load-remote-runtime",
     );
   };
 
-  const devPlugin = await createPlugin("dev");
-  const buildPlugin = await createPlugin("build");
+  const devPlugin = createPlugin("dev");
+  const buildPlugin = createPlugin("build");
 
   expect(devPlugin).toBeTruthy();
   expect(buildPlugin).toBeTruthy();

@@ -23,6 +23,7 @@ export default defineConfig({
 				name: 'astro_remote',
 				filename: 'remoteEntry.js',
 				varFilename: 'remoteEntry.global.js',
+				publicPath: 'auto',
 				manifest: true,
 				dts: isDev
 					? false

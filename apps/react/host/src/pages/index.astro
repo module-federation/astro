@@ -25,9 +25,8 @@ const ssrTitle = 'Server-rendered federated React card';
 
       <section style="display:grid;gap:1.25rem;">
         <h2 style="font-size:1.1rem;letter-spacing:0.08em;margin:0;text-transform:uppercase;">SSR render</h2>
-        <div id="ssr-remote-counter">
-          <CounterCard title={ssrTitle} count={ssrCount} tone="sun" />
-        </div>
+        {/* Keep on one line: whitespace inside the root breaks hydration. The no-op handler matches the client's enabled button. */}
+        <div id="ssr-remote-counter"><CounterCard title={ssrTitle} count={ssrCount} onIncrement={() => {}} tone="sun" /></div>
       </section>
 
       <section style="display:grid;gap:1.25rem;">
