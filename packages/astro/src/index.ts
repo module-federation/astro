@@ -57,7 +57,6 @@ const DEFAULT_NO_EXTERNAL = [
 const DEFAULT_OPTIMIZE_DEPS_INCLUDE = ["@module-federation/runtime"];
 const DEFAULT_VIRTUAL_MODULE_DIR = "__mf__virtual";
 const DEFAULT_ASTRO_EXPOSES_TEMP_DIR = path.join(".__mf__temp", "astro-exposes");
-const HOST_AUTO_INIT_TAG = "__H_A_I__";
 const ASTRO_RUNTIME_ALIAS = "@module-federation/astro/runtime";
 const require = createRequire(import.meta.url);
 const viteEntrypointPath = require.resolve("@module-federation/vite");
@@ -249,10 +248,6 @@ function getEnvTargetDefineValue(
   return "undefined";
 }
 
-function hasConfiguredRemotes(remotes?: RemotesMap): boolean {
-  return !!remotes && Object.keys(remotes).length > 0;
-}
-
 function toRuntimeRemotes(remotes?: RemotesMap): RuntimeRemoteConfig[] {
   if (!remotes) return [];
 
@@ -316,16 +311,6 @@ function toRemoteSourceBases(remotes?: RemotesMap): Record<string, string> {
   }
 
   return sourceBases;
-}
-
-function buildHostAutoInitImportId(
-  mfName: string,
-  virtualModuleDir = DEFAULT_VIRTUAL_MODULE_DIR,
-): string {
-  const encodedName = packageNameEncode(
-    `${mfName}${HOST_AUTO_INIT_TAG}hostAutoInit${HOST_AUTO_INIT_TAG}`,
-  );
-  return `${virtualModuleDir}/${encodedName}.js`;
 }
 
 function resolveSsrLocalRemotes(
@@ -487,22 +472,13 @@ export function moduleFederationAstro(options: AstroModuleFederationOptions): As
   return {
     name: "@module-federation/astro",
     hooks: {
-      "astro:config:setup": ({ command, injectScript, updateConfig }) => {
-        const federationOptions = normalizeOptions(options);
+      "astro:config:setup": ({ command, updateConfig }) => {
+        // Astro runs a temporary Vite server while building; federation dev workers would outlive it.
+        const federationOptions = normalizeOptions(
+          command === "dev" ? options : { ...options, dev: false },
+        );
         const ssrLocalRemotes = resolveSsrLocalRemotes(options.ssr, process.cwd());
-        const hasRemotes = hasConfiguredRemotes(federationOptions.remotes);
         const envTargetDefineValue = getEnvTargetDefineValue(federationOptions.target);
-        let hostAutoInitImportId: string | undefined;
-
-        if (hasRemotes) {
-          hostAutoInitImportId = buildHostAutoInitImportId(
-            federationOptions.name,
-            federationOptions.virtualModuleDir,
-          );
-          const injectedImport = `import ${JSON.stringify(hostAutoInitImportId)};`;
-
-          injectScript("page", injectedImport);
-        }
 
         updateConfig({
           vite: {
@@ -515,11 +491,6 @@ export function moduleFederationAstro(options: AstroModuleFederationOptions): As
             },
             optimizeDeps: {
               include: DEFAULT_OPTIMIZE_DEPS_INCLUDE,
-              ...(hostAutoInitImportId
-                ? {
-                    exclude: [hostAutoInitImportId],
-                  }
-                : {}),
               esbuildOptions: {
                 target: "esnext",
               },
@@ -550,7 +521,6 @@ export function moduleFederationAstro(options: AstroModuleFederationOptions): As
 }
 
 export const moduleFederation = moduleFederationAstro;
-export { buildHostAutoInitImportId };
 export { normalizeAstroExposesForFederation };
 export { normalizeRemotes };
 export default moduleFederationAstro;

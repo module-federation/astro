@@ -4,7 +4,6 @@ import path from "node:path";
 import { expect, test } from "vitest";
 
 import {
-  buildHostAutoInitImportId,
   moduleFederationAstro,
   normalizeAstroExposesForFederation,
   normalizeRemotes,
@@ -68,12 +67,6 @@ test("keeps object remotes unchanged", () => {
   });
 });
 
-test("builds deterministic host auto init virtual module id", () => {
-  const moduleId = buildHostAutoInitImportId("astro_host");
-
-  expect(moduleId).toBe("__mf__virtual/astro_host__H_A_I__hostAutoInit__H_A_I__.js");
-});
-
 test("auto-wraps .astro exposes into generated TS wrappers", () => {
   const projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "mf-astro-exposes-"));
 
@@ -116,7 +109,7 @@ test("auto-wraps .astro exposes into generated TS wrappers", () => {
   }
 });
 
-test("injects host auto-init and web target define for remotes in dev", () => {
+test("leaves host auto-init to the vite plugin and sets the web target define in dev", () => {
   const injectedScripts = [];
   const updatedConfigs = [];
   const integration = moduleFederationAstro({
@@ -140,16 +133,11 @@ test("injects host auto-init and web target define for remotes in dev", () => {
 
   integration.hooks["astro:config:setup"](setupArgs);
 
-  expect(injectedScripts).toHaveLength(1);
-  expect(injectedScripts[0].stage).toBe("page");
-  expect(injectedScripts[0].code).toMatch(
-    /__mf__virtual\/astro_host__H_A_I__hostAutoInit__H_A_I__\.js/,
-  );
-
+  expect(injectedScripts).toHaveLength(0);
   expect(updatedConfigs).toHaveLength(1);
   expect(updatedConfigs[0].vite.define.ENV_TARGET).toBe('"web"');
   expect(updatedConfigs[0].vite.optimizeDeps.include).toEqual(["@module-federation/runtime"]);
-  expect(updatedConfigs[0].vite.optimizeDeps.exclude[0]).toMatch(/hostAutoInit/);
+  expect("exclude" in updatedConfigs[0].vite.optimizeDeps).toBe(false);
 });
 
 test("does not inject host auto-init when no remotes are configured", () => {
