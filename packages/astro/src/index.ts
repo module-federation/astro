@@ -17,6 +17,7 @@ export type AstroModuleFederationOptions = {
   mode?: "auto" | "client" | "server";
   name: string;
   filename?: string;
+  publicPath?: string;
   manifest?: boolean | { filePath?: string; fileName?: string; disableAssetsAnalyze?: boolean };
   exposes?: Record<string, string | { import: string }>;
   remotes?: Record<string, string | RemoteObjectConfig>;
@@ -57,6 +58,7 @@ const DEFAULT_NO_EXTERNAL = [
 const DEFAULT_OPTIMIZE_DEPS_INCLUDE = ["@module-federation/runtime"];
 const DEFAULT_VIRTUAL_MODULE_DIR = "__mf__virtual";
 const DEFAULT_ASTRO_EXPOSES_TEMP_DIR = path.join(".__mf__temp", "astro-exposes");
+const INTERNAL_REMOTE_PREFIX = "__mfe_internal__";
 const ASTRO_RUNTIME_ALIAS = "@module-federation/astro/runtime";
 const require = createRequire(import.meta.url);
 const viteEntrypointPath = require.resolve("@module-federation/vite");
@@ -313,6 +315,13 @@ function toRemoteSourceBases(remotes?: RemotesMap): Record<string, string> {
   return sourceBases;
 }
 
+/** The vite plugin prefixes remote names with an owner scope: `__mfe_internal__<owner>__<alias>`. */
+function resolveRemoteAlias(requestedName: string, remotes?: RemotesMap): string {
+  if (!requestedName.startsWith(INTERNAL_REMOTE_PREFIX)) return requestedName;
+  const aliases = Object.keys(remotes ?? {}).sort((a, b) => b.length - a.length);
+  return aliases.find((alias) => requestedName.endsWith(`__${alias}`)) ?? requestedName;
+}
+
 function resolveSsrLocalRemotes(
   ssrOptions: AstroModuleFederationOptions["ssr"] | undefined,
   hostRoot: string,
@@ -346,10 +355,14 @@ function resolveSsrLocalModuleFile(
   const baseDir = path.join(localRemoteRoot, "src");
   const candidates = [
     path.join(baseDir, `${normalizedSubpath}.astro`),
+    path.join(baseDir, `${normalizedSubpath}.tsx`),
+    path.join(baseDir, `${normalizedSubpath}.jsx`),
     path.join(baseDir, `${normalizedSubpath}.ts`),
     path.join(baseDir, `${normalizedSubpath}.js`),
     path.join(baseDir, `${normalizedSubpath}.mjs`),
     path.join(baseDir, normalizedSubpath, "index.astro"),
+    path.join(baseDir, normalizedSubpath, "index.tsx"),
+    path.join(baseDir, normalizedSubpath, "index.jsx"),
     path.join(baseDir, normalizedSubpath, "index.ts"),
     path.join(baseDir, normalizedSubpath, "index.js"),
     path.join(baseDir, normalizedSubpath, "index.mjs"),
@@ -379,10 +392,11 @@ function ssrLoadRemoteRuntimePlugin(
       if (!id.includes("__loadRemote__")) return null;
 
       const remoteRequestMatch = code.match(/loadRemote\((["'])([^"']+)\1\)/);
-      const remoteRequest = remoteRequestMatch?.[2];
-      if (!remoteRequest) return null;
-      const [remoteAlias, ...remoteSubpathParts] = remoteRequest.split("/");
+      if (!remoteRequestMatch) return null;
+      const [requestedName, ...remoteSubpathParts] = remoteRequestMatch[2].split("/");
+      const remoteAlias = resolveRemoteAlias(requestedName, federationOptions.remotes);
       const remoteSubpath = remoteSubpathParts.join("/");
+      const remoteRequest = [remoteAlias, ...remoteSubpathParts].join("/");
       const localRemoteRoot = ssrLocalRemotes[remoteAlias];
       const localModuleFile = resolveSsrLocalModuleFile(localRemoteRoot, remoteSubpath);
 

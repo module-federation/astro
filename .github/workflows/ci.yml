@@ -41,7 +41,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build package and examples
-        run: pnpm turbo run build --filter=@module-federation/astro --filter="example-*"
+        run: pnpm turbo run build --filter=@module-federation/astro --filter="example-*" --filter="react-*"
 
       - name: Test package
         run: pnpm turbo run test --filter=@module-federation/astro

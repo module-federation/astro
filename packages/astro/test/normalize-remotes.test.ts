@@ -181,6 +181,11 @@ test("ssr runtime plugin resolves configured local remotes to local source files
       'export const getMessage = () => "remote";\n',
       "utf8",
     );
+    fs.writeFileSync(
+      path.join(remoteRoot, "src", "Card.tsx"),
+      "export default () => null;\n",
+      "utf8",
+    );
 
     process.chdir(hostRoot);
 
@@ -225,6 +230,14 @@ test("ssr runtime plugin resolves configured local remotes to local source files
     expect(transformed.code).toMatch(/file:\/\//);
     expect(transformed.code).toMatch(/remote\/src\/server\.ts/);
     expect(transformed.code).toMatch(/export \* from/);
+
+    const transformedScoped = await runtimePlugin.transform(
+      'return runtime.loadRemote("__mfe_internal__astro_host__mf_owner__123__astro_remote/Card");',
+      "virtual:mf:__loadRemote__astro_remote_card.js",
+      { ssr: true },
+    );
+
+    expect(transformedScoped.code).toMatch(/remote\/src\/Card\.tsx/);
   } finally {
     process.chdir(previousCwd);
     fs.rmSync(fixtureRoot, { recursive: true, force: true });
