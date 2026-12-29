@@ -10,10 +10,10 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/node": "^9.5.4",
-    "@astrojs/react": "^4.4.2",
+    "@astrojs/node": "^11.0.0",
+    "@astrojs/react": "^7.0.0",
     "@module-federation/astro": "workspace:*",
-    "astro": "^5.18.0",
+    "astro": "^7.0.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },
