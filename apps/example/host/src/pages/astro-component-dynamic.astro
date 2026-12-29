@@ -14,7 +14,7 @@ const { default: RemoteCard } = await import('astro_remote/RemoteCard');
         then renders the returned default export as <code>&lt;RemoteCard /&gt;</code>. This is the
         SSR component path for dynamic imports.
       </p>
-      <pre class="snippet"><code><span class="token keyword">const</span> <span class="token punctuation">{</span> <span class="token keyword">default</span><span class="token punctuation">:</span> <span class="token variable">RemoteCard</span> <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token keyword">import</span><span class="token punctuation">(</span><span class="token string">'astro_remote/RemoteCard'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <pre class="snippet"><code><span class="token keyword">const</span> <span class="token punctuation">&#123;</span> <span class="token keyword">default</span><span class="token punctuation">:</span> <span class="token variable">RemoteCard</span> <span class="token punctuation">&#125;</span> <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token keyword">import</span><span class="token punctuation">(</span><span class="token string">'astro_remote/RemoteCard'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
 <span class="token tag">&lt;RemoteCard</span>
   <span class="token attr">title</span><span class="token operator">=</span><span class="token string">"RemoteCard via dynamic import"</span>
