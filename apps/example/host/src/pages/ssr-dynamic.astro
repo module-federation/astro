@@ -19,9 +19,9 @@ const message = remote.getRemoteServerMessage({
 			</p>
 			<pre class="snippet"><code><span class="token keyword">const</span> <span class="token variable">remote</span> <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token keyword">import</span><span class="token punctuation">(</span><span class="token string">'astro_remote/server'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
-<span class="token keyword">const</span> <span class="token variable">message</span> <span class="token operator">=</span> <span class="token variable">remote</span><span class="token punctuation">.</span><span class="token function">getRemoteServerMessage</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+<span class="token keyword">const</span> <span class="token variable">message</span> <span class="token operator">=</span> <span class="token variable">remote</span><span class="token punctuation">.</span><span class="token function">getRemoteServerMessage</span><span class="token punctuation">(</span><span class="token punctuation">&#123;</span>
   <span class="token property">from</span><span class="token punctuation">:</span> <span class="token string">'Astro frontmatter dynamic import'</span><span class="token punctuation">,</span>
-<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
 		</section>
 		<p id="ssr-dynamic-message">{message}</p>
 		<p><a href="/">Back to CSR page</a></p>
